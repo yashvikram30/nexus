@@ -1,17 +1,24 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { BACKEND_URL } from "../config";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const WARM_TTL_MS = 5 * 60 * 1000;
 let lastAwakeAt = 0;
 
+// Stop gating the app after this long: the real requests will then show a proper error instead of an endless game.
+const GIVE_UP_MS = 90 * 1000;
+
+// Any reply means the host is awake. "no-cors" makes the reply opaque, so a CORS misconfiguration
+// can no longer make a healthy server look dead (it only rejects on a real network failure/timeout).
+async function ping() {
+  await fetch(`${BACKEND_URL}/health`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(20000) });
+}
+
 const isRecentlyAwake = () => Date.now() - lastAwakeAt < WARM_TTL_MS;
 
 // Fire-and-forget: wakes the backend and its database. Safe to call from any page.
 export function warmBackend() {
-  axios
-    .get(`${BACKEND_URL}/health`, { timeout: 20000 })
+  ping()
     .then(() => {
       lastAwakeAt = Date.now();
     })
@@ -45,16 +52,19 @@ export function useBackendReady(enabled = true) {
     (async () => {
       while (!stopped) {
         try {
-          await axios.get(`${BACKEND_URL}/health`, { timeout: 20000 });
+          await ping();
           lastAwakeAt = Date.now();
-          done = true;
-          clearInterval(ticker);
-          if (!stopped) setReady(true);
-          return;
         } catch {
-          // not up yet: wait and try again
+          // not up yet: wait and try again, but never trap the user forever
+          if (Date.now() - started < GIVE_UP_MS) {
+            await sleep(3000);
+            continue;
+          }
         }
-        await sleep(3000);
+        done = true;
+        clearInterval(ticker);
+        if (!stopped) setReady(true);
+        return;
       }
     })();
 
