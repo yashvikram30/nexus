@@ -8,7 +8,9 @@ import FolderNameDialog from "../components/dashboard/FolderNameDialog";
 import FolderTile from "../components/dashboard/FolderTile";
 import SelectionBar from "../components/dashboard/SelectionBar";
 import AgentPanel from "../components/dashboard/AgentPanel";
+import WakeUp from "../components/WakeUp";
 import Card from "../components/ui/Card";
+import { useBackendReady } from "../hooks/useBackendReady";
 import { useContent } from "../hooks/useContent";
 import { useFolders } from "../hooks/useFolders";
 import { CONTENT_TYPES, getContentType } from "../contentTypes";
@@ -51,27 +53,27 @@ function Dashboard() {
   const [pickedItems, setPickedItems] = useState<Set<string>>(new Set());
   const [pickedFolders, setPickedFolders] = useState<Set<string>>(new Set());
 
+  const signedIn = Boolean(localStorage.getItem("token"));
+  const { ready, wasWaking, seconds } = useBackendReady(signedIn);
+  const [dismissed, setDismissed] = useState(false);
+  const handleContinue = useCallback(() => setDismissed(true), []);
+
   // we call the refresh and contents from the useContent hook, whose work is to fetch all the data from the backend
-  const { contents, loading, refresh } = useContent();
-  const { folders, refresh: refreshFolders, createFolder, renameFolder, deleteFolder, moveItems } = useFolders();
+  const { contents, loading, refresh } = useContent(signedIn && ready);
+  const { folders, refresh: refreshFolders, createFolder, renameFolder, deleteFolder, moveItems } = useFolders(signedIn && ready);
 
   // Refresh content when modal state changes
   useEffect(() => {
+    if (!signedIn || !ready) return;
     refresh();
     refreshFolders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modalOpen]);
+  }, [modalOpen, signedIn, ready]);
 
   const refreshAll = useCallback(() => {
     refresh();
     refreshFolders();
   }, [refresh, refreshFolders]);
-
-  useEffect(() => {
-    const onReady = () => refreshAll();
-    window.addEventListener("nexus:backend-ready", onReady);
-    return () => window.removeEventListener("nexus:backend-ready", onReady);
-  }, [refreshAll]);
 
   // Newest first. Items saved by older versions with an unknown type count as web links.
   const items = useMemo(
@@ -104,7 +106,8 @@ function Dashboard() {
     return items.filter((c) => itemSet.has(c.contentId) || (c.folderId !== null && folderSet.has(c.folderId)));
   }, [items, selectedItemIds, selectedFolderIds]);
 
-  if (!localStorage.getItem("token")) return <SignInRequired />;
+  if (!signedIn) return <SignInRequired />;
+  if (wasWaking && !dismissed) return <WakeUp seconds={seconds} ready={ready} onContinue={handleContinue} />;
 
   const view =
     first === "folder" && second

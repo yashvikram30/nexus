@@ -1,9 +1,11 @@
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useCallback, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import AuthLayout from "../components/auth/AuthLayout";
 import GoogleSection from "../components/auth/GoogleSection";
+import WakeUp from "../components/WakeUp";
 import { errorMessage, field, focus, googleSignin, passwordSignin } from "../components/auth/authUtils";
+import { useBackendReady } from "../hooks/useBackendReady";
 import { BACKEND_URL, GOOGLE_CLIENT_ID } from "../config";
 
 const MIN_PASSWORD = 8;
@@ -13,6 +15,9 @@ const Signup = () => {
   const passwordRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { ready, wasWaking, seconds } = useBackendReady();
+  const [dismissed, setDismissed] = useState(false);
+  const handleContinue = useCallback(() => setDismissed(true), []);
   const navigate = useNavigate();
 
   // Runs a request that resolves to a token, then stores it and opens the dashboard
@@ -43,6 +48,10 @@ const Signup = () => {
       await axios.post(`${BACKEND_URL}/api/v1/signup`, { username, password });
       return passwordSignin(username, password);
     });
+  }
+
+  if (wasWaking && !dismissed) {
+    return <WakeUp seconds={seconds} ready={ready} onContinue={handleContinue} />;
   }
 
   return (
@@ -84,10 +93,10 @@ const Signup = () => {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !ready}
           className={`mt-6 w-full rounded-md bg-plum px-6 py-3 font-semibold text-chalk transition-colors hover:bg-bark disabled:opacity-60 ${focus}`}
         >
-          {loading ? "Creating account…" : "Create account"}
+          {!ready ? "Connecting…" : loading ? "Creating account…" : "Create account"}
         </button>
       </form>
 

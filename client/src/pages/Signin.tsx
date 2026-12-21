@@ -1,8 +1,10 @@
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useCallback, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/auth/AuthLayout";
 import GoogleSection from "../components/auth/GoogleSection";
+import WakeUp from "../components/WakeUp";
 import { errorMessage, field, focus, googleSignin, passwordSignin } from "../components/auth/authUtils";
+import { useBackendReady } from "../hooks/useBackendReady";
 import { GOOGLE_CLIENT_ID } from "../config";
 
 const Signin = () => {
@@ -10,6 +12,9 @@ const Signin = () => {
   const passwordRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { ready, wasWaking, seconds } = useBackendReady();
+  const [dismissed, setDismissed] = useState(false);
+  const handleContinue = useCallback(() => setDismissed(true), []);
   const navigate = useNavigate();
 
   // Runs a sign-in request, then stores the token and moves on, or shows the error
@@ -28,6 +33,10 @@ const Signin = () => {
   function signin(e: FormEvent) {
     e.preventDefault();
     run(() => passwordSignin(usernameRef.current?.value ?? "", passwordRef.current?.value ?? ""));
+  }
+
+  if (wasWaking && !dismissed) {
+    return <WakeUp seconds={seconds} ready={ready} onContinue={handleContinue} />;
   }
 
   return (
@@ -65,10 +74,10 @@ const Signin = () => {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || !ready}
           className={`mt-6 w-full rounded-md bg-plum px-6 py-3 font-semibold text-chalk transition-colors hover:bg-bark disabled:opacity-60 ${focus}`}
         >
-          {loading ? "Signing in…" : "Sign in"}
+          {!ready ? "Connecting…" : loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
 

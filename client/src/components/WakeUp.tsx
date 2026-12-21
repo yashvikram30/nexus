@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import axios from "axios";
-import { BACKEND_URL } from "../config";
 
 const CELLS = 16;
 const SIZE = 20;
-const SHOW_AFTER_MS = 1500; // fast servers never see the overlay
-const RETRY_MS = 3000;
 
 type Pt = { x: number; y: number };
 const DIRS: Record<string, Pt> = {
@@ -156,49 +151,23 @@ function Snake() {
   );
 }
 
-// Warms up the backend on load (including the landing page). Hosts like Render sleep when idle,
-// so if it hasn't answered quickly once the user moves into the app, cover the page with a game until it does.
-export default function WakeUp() {
-  const { pathname } = useLocation();
-  const isLanding = pathname === "/";
-  const [slow, setSlow] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [shown, setShown] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-
+// Full-screen "the server is waking up" screen with a Snake game.
+// Once the server answers, shows a brief confirmation and then continues automatically.
+export default function WakeUp({
+  seconds,
+  ready,
+  onContinue,
+}: {
+  seconds: number;
+  ready: boolean;
+  onContinue: () => void;
+}) {
+  // Give the "ready" message a moment to be seen before leaving.
   useEffect(() => {
-    let stopped = false;
-    const showTimer = setTimeout(() => !stopped && setSlow(true), SHOW_AFTER_MS);
-    let retry: ReturnType<typeof setTimeout>;
-
-    const ping = async () => {
-      try {
-        await axios.get(`${BACKEND_URL}/health`, { timeout: 10000 });
-        if (!stopped) {
-          clearTimeout(showTimer);
-          setReady(true);
-          window.dispatchEvent(new Event("nexus:backend-ready"));
-        }
-      } catch {
-        if (!stopped) retry = setTimeout(ping, RETRY_MS);
-      }
-    };
-    ping();
-
-    return () => {
-      stopped = true;
-      clearTimeout(showTimer);
-      clearTimeout(retry);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!isLanding && slow && !ready && !dismissed) setShown(true);
-    if (isLanding && ready) setDismissed(true);
-  }, [isLanding, slow, ready, dismissed]);
-
-  // Never show on the landing page. Once shown in the app, let the player finish even after the server wakes up.
-  if (isLanding || dismissed || !shown) return null;
+    if (!ready) return;
+    const id = setTimeout(onContinue, 1600);
+    return () => clearTimeout(id);
+  }, [ready, onContinue]);
 
   return (
     <div
@@ -208,12 +177,22 @@ export default function WakeUp() {
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-lichen p-4 font-body text-bark"
     >
       <div className="w-full max-w-md py-6 text-center">
-        <h1 className="font-display text-3xl">{ready ? "Server is awake" : "Waking up the server…"}</h1>
+        <h1 className="font-display text-3xl">{ready ? "The server is awake." : "Waking up the server…"}</h1>
         <p className="mx-auto mt-2 max-w-sm leading-7 text-bark/80">
           {ready
-            ? "All set. Finish your round, then jump in."
+            ? "Taking you in now."
             : "It sleeps when idle and can take up to a minute to start. Play a round while you wait."}
         </p>
+        <div
+          className="mx-auto mt-4 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-bark/15"
+          aria-hidden="true"
+        >
+          <div
+            className={`h-full rounded-full bg-plum transition-all duration-300 ${
+              ready ? "w-full" : "w-1/3 motion-safe:animate-pulse"
+            }`}
+          />
+        </div>
         <div className="mt-5">
           <Snake />
         </div>
@@ -221,13 +200,13 @@ export default function WakeUp() {
           {ready ? (
             <button
               type="button"
-              onClick={() => setDismissed(true)}
+              onClick={onContinue}
               className="rounded-md bg-plum px-6 py-3 font-semibold text-chalk outline-none hover:bg-bark focus-visible:ring-2 focus-visible:ring-plum focus-visible:ring-offset-2 focus-visible:ring-offset-lichen"
             >
-              Continue to Nexus
+              Continue now
             </button>
           ) : (
-            <p className="text-sm text-bark/60 motion-safe:animate-pulse">Still connecting…</p>
+            <p className="text-sm text-bark/60">Still connecting… {seconds}s</p>
           )}
         </div>
       </div>

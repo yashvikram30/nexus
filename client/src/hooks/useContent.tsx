@@ -13,7 +13,7 @@ export interface Content {
 
 
 // Custom hook to manage and fetch content data
-export function useContent() {
+export function useContent(enabled = true) {
     // State to hold the fetched content
     const [contents, setContents] = useState<Content[]>([]);
     // True until the first request settles, so pages can show a loading state instead of "empty"
@@ -40,6 +40,8 @@ export function useContent() {
 
     // useEffect hook to perform actions on component mount and set an interval for periodic refresh
     useEffect(() => {
+        if (!enabled) return;
+
         refresh(); // Initial fetch when the component mounts
 
         // Set an interval to refresh content every 10 seconds
@@ -51,7 +53,7 @@ export function useContent() {
         return () => {
             clearInterval(interval); // Clears the interval when the component is removed from the DOM
         };
-    }, []); // Empty dependency array ensures this effect runs only once when the component mounts
+    }, [enabled]); // Re-run when enabled transitions to true
 
     // Returning the contents and refresh function to be used in components that consume this hook
     return { contents, loading, refresh };

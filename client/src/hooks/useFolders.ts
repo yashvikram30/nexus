@@ -11,7 +11,7 @@ export interface Folder {
 
 // Folders for the signed-in user, plus the actions that change them.
 // The actions throw an Error with a message that is safe to show.
-export function useFolders() {
+export function useFolders(enabled = true) {
   const [folders, setFolders] = useState<Folder[]>([]);
 
   const refresh = useCallback(async () => {
@@ -24,8 +24,9 @@ export function useFolders() {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     refresh();
-  }, [refresh]);
+  }, [enabled, refresh]);
 
   async function createFolder(name: string): Promise<Folder> {
     try {

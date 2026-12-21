@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import AnswerSheet from "../components/landing/AnswerSheet";
 import { CONTENT_TYPES } from "../contentTypes";
+import { warmBackend } from "../hooks/useBackendReady";
 
 const STEPS = [
   { title: "Save", body: "Paste a link or write a note. Nexus works out whether it is an article, video, post or repo." },
@@ -18,6 +20,10 @@ const focus =
   "outline-none focus-visible:ring-2 focus-visible:ring-plum focus-visible:ring-offset-2 focus-visible:ring-offset-lichen";
 
 export default function LandingPage() {
+  useEffect(() => {
+    warmBackend();
+  }, []);
+
   const signedIn = Boolean(localStorage.getItem("token"));
   const startHref = signedIn ? "/dashboard" : "/signup";
   const sources = CONTENT_TYPES.filter((t) => t.hasLink && t.id !== "link");
