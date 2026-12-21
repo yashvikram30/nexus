@@ -98,7 +98,7 @@ The server refuses to start without `MONGO_URL` and `JWT_SECRET`.
 | Variable | Required | What it is |
 |---|---|---|
 | `VITE_GOOGLE_CLIENT_ID` | for Google sign-in | Same Client ID as the backend's `GOOGLE_CLIENT_ID`. The Google button is hidden when empty. |
-| `VITE_BACKEND_URL` | in production | Address of the backend. Defaults to `http://localhost:3000`. |
+| `BACKEND_URL` | in production | Address of the backend. Defaults to `http://localhost:3000`. |
 
 ### Google sign-in
 
@@ -164,7 +164,7 @@ Import the same repo as a new project:
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
 
-Environment variables: `VITE_BACKEND_URL` (the Render URL from step 2) and `VITE_GOOGLE_CLIENT_ID`. These are baked in at build time, so redeploy after changing them. `client/vercel.json` already sends every route to `index.html` so pages like `/dashboard` work on refresh. On Netlify, add a `_redirects` file containing `/* /index.html 200` instead.
+Environment variables: `BACKEND_URL` (the Render URL from step 2) and `VITE_GOOGLE_CLIENT_ID`. These are baked in at build time, so redeploy after changing them. `client/vercel.json` already sends every route to `index.html` so pages like `/dashboard` work on refresh. On Netlify, add a `_redirects` file containing `/* /index.html 200` instead.
 
 ### 4. Connect the pieces
 
