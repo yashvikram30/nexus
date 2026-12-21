@@ -108,6 +108,16 @@ function Dashboard() {
 
   if (!signedIn) return <SignInRequired />;
   if (wasWaking && !dismissed) return <WakeUp seconds={seconds} ready={ready} onContinue={handleContinue} />;
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-lichen p-6 font-body text-bark">
+        <p className="font-display text-3xl">Nexus</p>
+        <p className="mt-3 text-sm text-bark/70 motion-safe:animate-pulse" role="status">
+          Connecting…
+        </p>
+      </div>
+    );
+  }
 
   const view =
     first === "folder" && second
