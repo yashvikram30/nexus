@@ -7,6 +7,7 @@ import SignInRequired from "../components/dashboard/SignInRequired";
 import FolderNameDialog from "../components/dashboard/FolderNameDialog";
 import FolderTile from "../components/dashboard/FolderTile";
 import SelectionBar from "../components/dashboard/SelectionBar";
+import AgentLauncher from "../components/dashboard/AgentLauncher";
 import AgentPanel from "../components/dashboard/AgentPanel";
 import WakeUp from "../components/WakeUp";
 import Card from "../components/ui/Card";
@@ -425,6 +426,8 @@ function Dashboard() {
           </div>
         )}
       </section>
+
+      {!hasSelection && !agentOpen && <AgentLauncher />}
 
       {hasSelection && (
         <SelectionBar
