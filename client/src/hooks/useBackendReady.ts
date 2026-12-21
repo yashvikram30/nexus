@@ -8,10 +8,11 @@ let lastAwakeAt = 0;
 // Stop gating the app after this long: the real requests will then show a proper error instead of an endless game.
 const GIVE_UP_MS = 90 * 1000;
 
-// Any reply means the host is awake. "no-cors" makes the reply opaque, so a CORS misconfiguration
+// Pinged under /api/v1: some browsers/content blockers silently drop requests to a bare /health.
+// Any reply (even a 404 from an older backend) means the host is awake. "no-cors" makes the reply opaque, so a CORS misconfiguration
 // can no longer make a healthy server look dead (it only rejects on a real network failure/timeout).
 async function ping() {
-  await fetch(`${BACKEND_URL}/health`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(20000) });
+  await fetch(`${BACKEND_URL}/api/v1/health`, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(20000) });
 }
 
 const isRecentlyAwake = () => Date.now() - lastAwakeAt < WARM_TTL_MS;

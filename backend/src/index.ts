@@ -40,7 +40,7 @@ function buildCorsOrigins(raw: string): (string | RegExp)[] {
 // CLIENT_URL (comma separated for several, supports * wildcards) limits which sites may call the API; unset allows any, fine for local development
 app.use(cors(process.env.CLIENT_URL ? { origin: buildCorsOrigins(process.env.CLIENT_URL) } : undefined));
 // Cheap liveness check the client pings to find out when a sleeping host is awake
-app.get('/health', (_req, res) => { res.json({ ok: true }); });
+app.get(['/health', '/api/v1/health'], (_req, res) => { res.json({ ok: true }); });
 app.use('/api/v1', foldersRouter);
 app.use('/api/v1', agentRouter);
 
