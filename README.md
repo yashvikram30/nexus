@@ -1,12 +1,36 @@
-# Nexus - Your Digital Second Brain 🧠
+<div align="center">
 
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-blue)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-18-blue)](https://reactjs.org/)
+# Nexus
 
-## 🌟 Overview
+**Save anything from the web. Ask questions across it. Get answers with citations.**
 
-Nexus is a personal knowledge manager. Save links, videos, posts and notes in one place, sort them into folders, then select any mix of folders and items and ask an AI agent questions about them. Answers are built only from what you selected and cite the saved items they came from.
+[![Live demo](https://img.shields.io/badge/demo-nexus--si.vercel.app-5B2A52)](https://nexus-si.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-20.18+-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+
+[Live demo](https://nexus-si.vercel.app) · [Features](#-features) · [Getting started](#-getting-started) · [Deployment](#%EF%B8%8F-deployment)
+
+<img src="docs/screenshots/landing.jpg" alt="Nexus landing page" width="860">
+
+</div>
+
+## Overview
+
+Nexus is a personal knowledge manager. Save links, videos, posts and notes in one place, sort them into folders, then select any mix of folders and items and ask an AI agent about them. Answers are built only from what you selected and cite the saved items they came from.
+
+## Screenshots
+
+| Library | Select |
+|---|---|
+| <img src="docs/screenshots/dashboard.jpg" alt="Library with folders and saved items"> | <img src="docs/screenshots/selection.jpg" alt="Selecting folders and opening the agent"> |
+| **Your whole library at a glance:** folders, sources, search, and a chat button that is always within reach. | **Tick folders or items:** a bar shows how much the agent will read, with an **Ask agent** button. |
+
+<p align="center">
+  <img src="docs/screenshots/agent.jpg" alt="Agent panel with Ask, Summarize and Compare modes" width="720"><br>
+  <sub>Ask, Summarize or Compare, grounded only in your selection. (Screenshots use sample data.)</sub>
+</p>
 
 ## ✨ Features
 
@@ -17,8 +41,15 @@ Nexus is a personal knowledge manager. Save links, videos, posts and notes in on
   - **Summarize** the selection, item by item and as a whole
   - **Compare** items: where they agree, differ and add something new
 - **Search** your library by title, link or note text.
-- **Wake-up game**: if the server is asleep (free hosts pause when idle), a Snake game plays while it starts, with a button to continue once it's ready.
+- **Cold-start friendly**: free hosts sleep when idle, so a Snake game plays while the server wakes, and you are let in automatically.
 - **Sign in** with a username and password, or with Google.
+
+### Using the agent
+
+1. Open the dashboard and save a few items.
+2. Tick the items or folders you want to ask about. A bar appears at the bottom.
+3. Press **Ask agent** (the round chat button in the corner explains this too).
+4. Pick **Ask**, **Summarize** or **Compare**, and send.
 
 ### How the agent works
 
@@ -44,7 +75,7 @@ Good to know:
 
 ```
 backend/src
-  index.ts      server setup, auth, content routes, /health check
+  index.ts      server setup, auth, content routes, health check
   folders.ts    folder routes and moving items
   agent.ts      the agent route: selection, reading items, rate limit
   ingest.ts     fetching and extracting text (with SSRF protection)
@@ -151,7 +182,7 @@ Create a **Web Service** from your GitHub repo:
 
 Environment variables: `MONGO_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `GOOGLE_CLIENT_ID`, `NODE_ENV=production`. Render sets `PORT` itself. Leave `CLIENT_URL` for step 4. You do not need `DNS_SERVERS` on a host.
 
-Note the service URL, e.g. `https://nexus-api.onrender.com`. On Render's free tier the service sleeps when idle, so the first request after a pause can take up to a minute. The site pings `GET /health` on load and, if the server is slow to answer, shows a Snake game until it's up.
+Note the service URL, e.g. `https://nexus-api.onrender.com`. On Render's free tier the service sleeps when idle, so the first request after a pause can take up to a minute. The site pings `GET /api/v1/health` on load and, if the server is slow to answer, shows a Snake game until it's up.
 
 ### 3. Frontend (Vercel)
 
@@ -187,9 +218,13 @@ Environment variables: `BACKEND_URL` (the Render URL from step 2) and `VITE_GOOG
 
 ## 🤝 Contributing
 
-Contributions are always welcome!
+Issues and pull requests are welcome. For larger changes, please open an issue first to discuss what you would like to change. Run `npm run build` in `client/` and `backend/` before submitting to make sure everything type-checks.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
 
 ## 📞 Contact
 
-[@Yash Vikram](https://x.com/100xYash)
+Built by [Yash Vikram](https://x.com/100xYash).
 
