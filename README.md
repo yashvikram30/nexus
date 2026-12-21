@@ -17,6 +17,7 @@ Nexus is a personal knowledge manager. Save links, videos, posts and notes in on
   - **Summarize** the selection, item by item and as a whole
   - **Compare** items: where they agree, differ and add something new
 - **Search** your library by title, link or note text.
+- **Wake-up game**: if the server is asleep (free hosts pause when idle), a Snake game plays while it starts, with a button to continue once it's ready.
 - **Sign in** with a username and password, or with Google.
 
 ### How the agent works
@@ -43,7 +44,7 @@ Good to know:
 
 ```
 backend/src
-  index.ts      server setup, auth, content routes
+  index.ts      server setup, auth, content routes, /health check
   folders.ts    folder routes and moving items
   agent.ts      the agent route: selection, reading items, rate limit
   ingest.ts     fetching and extracting text (with SSRF protection)
@@ -51,7 +52,7 @@ backend/src
   db.ts         Mongoose models
 client/src
   pages/        Landing, Signin, Signup, Dashboard
-  components/   auth/, dashboard/ (folders, selection bar, agent panel), ui/
+  components/   auth/, dashboard/ (folders, selection bar, agent panel), ui/, WakeUp (Snake while the server wakes)
   hooks/        useContent, useFolders
 ```
 
@@ -150,7 +151,7 @@ Create a **Web Service** from your GitHub repo:
 
 Environment variables: `MONGO_URL`, `JWT_SECRET`, `GROQ_API_KEY`, `GOOGLE_CLIENT_ID`, `NODE_ENV=production`. Render sets `PORT` itself. Leave `CLIENT_URL` for step 4. You do not need `DNS_SERVERS` on a host.
 
-Note the service URL, e.g. `https://nexus-api.onrender.com`. On Render's free tier the service sleeps when idle, so the first request after a pause can take up to a minute.
+Note the service URL, e.g. `https://nexus-api.onrender.com`. On Render's free tier the service sleeps when idle, so the first request after a pause can take up to a minute. The site pings `GET /health` on load and, if the server is slow to answer, shows a Snake game until it's up.
 
 ### 3. Frontend (Vercel)
 
