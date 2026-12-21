@@ -24,6 +24,8 @@ const app = express();
 app.use(express.json());
 // CLIENT_URL (comma separated for several) limits which sites may call the API; unset allows any, fine for local development
 app.use(cors(process.env.CLIENT_URL ? { origin: process.env.CLIENT_URL.split(",").map((o) => o.trim().replace(/\/+$/, "")) } : undefined));
+// Cheap liveness check the client pings to find out when a sleeping host is awake
+app.get('/health', (_req, res) => { res.json({ ok: true }); });
 app.use('/api/v1', foldersRouter);
 app.use('/api/v1', agentRouter);
 
