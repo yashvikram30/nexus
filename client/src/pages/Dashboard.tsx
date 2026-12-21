@@ -67,6 +67,12 @@ function Dashboard() {
     refreshFolders();
   }, [refresh, refreshFolders]);
 
+  useEffect(() => {
+    const onReady = () => refreshAll();
+    window.addEventListener("nexus:backend-ready", onReady);
+    return () => window.removeEventListener("nexus:backend-ready", onReady);
+  }, [refreshAll]);
+
   // Newest first. Items saved by older versions with an unknown type count as web links.
   const items = useMemo(
     () => [...contents].reverse().map((c) => ({ ...c, folderId: c.folderId ?? null, typeId: getContentType(c.type).id })),

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { BACKEND_URL } from "../config";
 
@@ -155,11 +156,14 @@ function Snake() {
   );
 }
 
-// Pings the backend on load. Hosts like Render sleep when idle, so if it doesn't answer quickly,
-// cover the page with a game until it does.
+// Warms up the backend on load (including the landing page). Hosts like Render sleep when idle,
+// so if it hasn't answered quickly once the user moves into the app, cover the page with a game until it does.
 export default function WakeUp() {
+  const { pathname } = useLocation();
+  const isLanding = pathname === "/";
   const [slow, setSlow] = useState(false);
   const [ready, setReady] = useState(false);
+  const [shown, setShown] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -170,7 +174,11 @@ export default function WakeUp() {
     const ping = async () => {
       try {
         await axios.get(`${BACKEND_URL}/health`, { timeout: 10000 });
-        if (!stopped) setReady(true);
+        if (!stopped) {
+          clearTimeout(showTimer);
+          setReady(true);
+          window.dispatchEvent(new Event("nexus:backend-ready"));
+        }
       } catch {
         if (!stopped) retry = setTimeout(ping, RETRY_MS);
       }
@@ -184,8 +192,13 @@ export default function WakeUp() {
     };
   }, []);
 
-  // Fast server: never show anything. Slow server that woke up: let the player finish and choose when to leave.
-  if (dismissed || !slow) return null;
+  useEffect(() => {
+    if (!isLanding && slow && !ready && !dismissed) setShown(true);
+    if (isLanding && ready) setDismissed(true);
+  }, [isLanding, slow, ready, dismissed]);
+
+  // Never show on the landing page. Once shown in the app, let the player finish even after the server wakes up.
+  if (isLanding || dismissed || !shown) return null;
 
   return (
     <div
