@@ -22,8 +22,23 @@ if (process.env.DNS_SERVERS) {
 
 const app = express();
 app.use(express.json());
-// CLIENT_URL (comma separated for several) limits which sites may call the API; unset allows any, fine for local development
-app.use(cors(process.env.CLIENT_URL ? { origin: process.env.CLIENT_URL.split(",").map((o) => o.trim().replace(/\/+$/, "")) } : undefined));
+function buildCorsOrigins(raw: string): (string | RegExp)[] {
+  const entries = raw
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean)
+    .map((o) =>
+      o.includes("*")
+        ? new RegExp(`^${o.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]+")}$`)
+        : o
+    );
+  // Allow Vercel preview/deployment URLs for this project without updating CLIENT_URL on each deploy
+  entries.push(/^https:\/\/nexus-[a-z0-9-]+-yash-vikrams-projects\.vercel\.app$/);
+  return entries;
+}
+
+// CLIENT_URL (comma separated for several, supports * wildcards) limits which sites may call the API; unset allows any, fine for local development
+app.use(cors(process.env.CLIENT_URL ? { origin: buildCorsOrigins(process.env.CLIENT_URL) } : undefined));
 // Cheap liveness check the client pings to find out when a sleeping host is awake
 app.get('/health', (_req, res) => { res.json({ ok: true }); });
 app.use('/api/v1', foldersRouter);
